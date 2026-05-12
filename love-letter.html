@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Envelope of Love</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #c0392b; overflow-x: hidden; font-family: 'Caveat', cursive; }
+
+        /* 1. إنيميشن رسم القلب (زي الفيديو) */
+        #heart-drawing-scene {
+            position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+            background: #c0392b; z-index: 100;
+        }
+        .svg-heart { width: 200px; height: 200px; }
+        .heart-path {
+            fill: none; stroke: white; stroke-width: 2;
+            stroke-dasharray: 1000; stroke-dashoffset: 1000;
+            animation: drawHeart 2.5s ease-in-out forwards;
+        }
+        @keyframes drawHeart { to { stroke-dashoffset: 0; } }
+
+        /* 2. مشهد الظرف */
+        #envelope-scene {
+            display: none; height: 100vh; flex-direction: column; 
+            align-items: center; justify-content: center; position: relative;
+        }
+        .envelope-wrapper { position: relative; cursor: pointer; transition: 0.5s; }
+        .envelope {
+            width: 350px; height: 230px; background: #f5f0e8; 
+            border-radius: 0 0 10px 10px; position: relative;
+        }
+        .flap {
+            position: absolute; top: 0; width: 0; height: 0;
+            border-left: 175px solid transparent; border-right: 175px solid transparent;
+            border-top: 130px solid #d4c9b5; transform-origin: top; transition: 0.8s; z-index: 5;
+        }
+        .envelope-wrapper.open .flap { transform: rotateX(180deg); }
+        .envelope-wrapper.open { transform: translateY(50px); opacity: 0; transition: 1s 0.8s; }
+
+        /* 3. صفحة الرسائل (المربعات) */
+        #notes-page {
+            display: none; padding: 60px 20px; max-width: 1000px; margin: 0 auto;
+            columns: 2; column-gap: 20px;
+        }
+        @media (max-width: 600px) { #notes-page { columns: 1; } }
+
+        .note-card {
+            break-inside: avoid; background: white; padding: 25px; margin-bottom: 20px;
+            border-radius: 8px; box-shadow: 10px 10px 30px rgba(0,0,0,0.3);
+            transform: rotate(var(--r)); opacity: 0;
+            animation: notePop 0.6s var(--d) forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes notePop { from { transform: scale(0.5) rotate(0deg); opacity: 0; } to { transform: scale(1) rotate(var(--r)); opacity: 1; } }
+
+        .note-card h4 { color: #c0392b; margin-bottom: 10px; font-size: 24px; }
+        .note-card p { font-size: 20px; color: #444; line-height: 1.4; }
+
+        /* مطر القلوب */
+        .floating-heart {
+            position: fixed; color: rgba(255,255,255,0.5); pointer-events: none;
+            animation: floatUp var(--time) linear infinite;
+        }
+        @keyframes floatUp {
+            from { transform: translateY(100vh) scale(1); opacity: 1; }
+            to { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="heart-drawing-scene">
+        <svg class="svg-heart" viewBox="0 0 32 32">
+            <path class="heart-path" d="M16 28.5L14.5 27.1C9.2 22.3 5.7 19.2 3.8 16.2C2 13.2 1.5 10.7 2.1 8.5C3.1 4.7 6.2 2 10 2C12.3 2 14.5 3.1 16 5.1C17.5 3.1 19.7 2 22 2C25.8 2 28.9 4.7 29.9 8.5C30.5 10.7 30 13.2 28.2 16.2C26.3 19.2 22.8 22.3 17.5 27.1L16 28.5Z" />
+        </svg>
+    </div>
+
+    <div id="envelope-scene">
+        <div class="envelope-wrapper" id="env-wrap" onclick="openMe()">
+            <div class="flap"></div>
+            <div class="envelope">
+                <div style="text-align:center; padding-top:100px; color:#999; font-size:22px;">
+                    Envelope Of Love<br><b style="color:#666">Dear gannah</b>
+                </div>
+            </div>
+            <div style="position:absolute; top:80px; left:50%; transform:translateX(-50%); font-size:40px; z-index:10">❤️</div>
+        </div>
+        <p style="color:white; margin-top:30px; font-size:24px; animation: pulse 1.5s infinite">Open Me</p>
+    </div>
+
+    <div id="notes-page" id="notes">
+        <div class="note-card" style="--r:2deg; --d:0.2s">
+            <h4>First Moment ❤️</h4>
+            <p>Since our first conversation, you've been the quiet spark that changed my world.</p>
+        </div>
+        <div class="note-card" style="--r:-3deg; --d:0.4s">
+            <h4>Every Day...</h4>
+            <p>Every notification from you feels like a heartbeat whispering "I'm here".</p>
+        </div>
+        <div class="note-card" style="--r:1.5deg; --d:0.6s">
+            <h4>To Gannah 🌹</h4>
+            <p>Distance means nothing when someone means everything. You are my favorite person.</p>
+        </div>
+        <div class="note-card" style="--r:-2deg; --d:0.8s">
+            <h4>Happy 20th!</h4>
+            <p>May your year be as beautiful and kind as your heart is.</p>
+        </div>
+    </div>
+
+    <script>
+        // 1. الانتقال من الرسم للظرف
+        setTimeout(() => {
+            document.getElementById('heart-drawing-scene').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('heart-drawing-scene').style.display = 'none';
+                document.getElementById('envelope-scene').style.display = 'flex';
+                createRain();
+            }, 500);
+        }, 3000);
+
+        // 2. فتح الظرف
+        function openMe() {
+            document.getElementById('env-wrap').classList.add('open');
+            setTimeout(() => {
+                document.getElementById('envelope-scene').style.display = 'none';
+                document.getElementById('notes-page').style.display = 'block';
+            }, 1800);
+        }
+
+        // 3. مطر القلوب
+        function createRain() {
+            const hearts = ['❤️', '💕', '🤍', '🌸'];
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'floating-heart';
+                h.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+                h.style.left = Math.random() * 100 + 'vw';
+                h.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                h.style.setProperty('--time', (Math.random() * 3 + 3) + 's');
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 6000);
+            }, 400);
+        }
+    </script>
+</body>
+</html>
